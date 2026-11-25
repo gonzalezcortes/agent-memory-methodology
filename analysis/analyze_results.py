@@ -128,7 +128,6 @@ def main():
     ax.set_ylim(0, bottom.max() * 1.15)
     ax.legend(frameon=False, fontsize=6)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.set_title("Included papers by publication year and contribution type")
     save(fig, "fig_years")
 
     # ---------------- fuentes ----------------
