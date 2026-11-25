@@ -1,0 +1,122 @@
+# =====================================================================
+# Central configuration for the methodology pipeline
+# "Remembering to Act" (ISoIRS 2027).
+# Data paths are resolved in common.path(). Defaults are the sibling
+# folders ../results and, for the recall-check bibliography, ../paper.
+# Override: environment variables RESULTS_DIR, PAPER_DIR, WORKSPACE_ROOT.
+# =====================================================================
+paths:
+  refs_bib: ../paper/refs.bib          # bibliography for the search-recall check
+  pdf_dir: ../results/papers/pdf       # full-text PDFs (NN_arxivid.pdf)
+  search_out: ../results/search
+  screening_out: ../results/screening
+  biblio_out: ../results/bibliometrics
+  prisma_out: ../results/prisma
+  analysis_out: ../results/analysis
+
+search:
+  year_from: 2023
+  year_to: 2026
+  # Contacto para el "polite pool" de OpenAlex (opcional; también por env OPENALEX_EMAIL)
+  openalex_mailto: ""
+  # Bloques de la query. Dentro de cada bloque: OR. Entre bloques: AND.
+  # 'memory' y 'agent' son los dos bloques del protocolo; 'llm' acota a
+  # agentes basados en LLM/VLM (el alcance del título). Se puede desactivar
+  # con: python search/search.py --blocks memory agent
+  blocks:
+    # v2 (21-nov-2026): términos del protocolo + extensiones marcadas con (+), agregadas tras
+    # el chequeo de recall contra refs.bib (plurales/siglas y entornos embodied típicos).
+    memory: ["memory", "episodic memory", "semantic memory", "procedural memory",
+             "retrieval-augmented", "scene graph", "skill library", "long-term memory",
+             "memories", "lifelong", "continual learning", "world model"]        # (+) últimos 4
+    agent:  ["embodied", "robot", "LLM agent", "vision-language-action",
+             "manipulation", "navigation",
+             "robotic", "language agent", "Minecraft", "household", "ALFWorld"] # (+) últimos 5
+    llm:    ["large language model", "language model", "LLM", "vision-language model",
+             "foundation model",
+             "LLMs", "MLLM", "VLM", "VLMs", "GPT"]                                # (+) últimos 5
+  default_blocks: [memory, agent, llm]
+  sources: [openalex, semanticscholar, arxiv]
+
+snowball:
+  # Semillas (arXiv id) para snowballing hacia atrás (referencias) y adelante (citas), vía
+  # Semantic Scholar. Los candidatos se filtran localmente: año en ventana + bloque memory
+  # Y bloque agent en título/abstract (el bloque llm lo verifica el screening, criterio IC1).
+  seeds:
+    coala: "2309.02427"
+    memsurvey: "2404.13501"
+    voyager: "2305.16291"
+    conceptgraphs: "2309.16650"
+    remembr: "2409.13682"
+  directions: [backward, forward]
+  max_citations_per_seed: 9000
+
+llm:
+  temperature: 0
+  max_retries: 4
+  # Modelos (IDs vigentes en nov-2026; verifica en las páginas de modelos antes de correr)
+  screening_models:
+    openai: gpt-6-luna          # barato, alto volumen
+    anthropic: claude-haiku-5-5
+  # Tercer LLM que desempata los conflictos del screening (mismo prompt screen_v1).
+  # xAI: API compatible con OpenAI. Modelo verificado en https://docs.x.ai/docs/models (22-nov-2026):
+  # grok-4.20-0309-non-reasoning (snapshot fijo, sin razonamiento, structured outputs).
+  tiebreak_models:
+    xai: grok-4.20-0309-non-reasoning
+  xai_base_url: https://api.x.ai/v1
+  # Codificación (9 ejes). 22-nov-2026: se baja a los mismos modelos livianos del screening
+  # (costo ~US$2-3 vs ~US$49 para 1.616 papers). Override sin editar este archivo:
+  #   variables de entorno CODING_OPENAI_MODEL / CODING_ANTHROPIC_MODEL
+  #   (o en el Makefile:  make test-cost CODING_OPENAI=gpt-6.2-sol CODING_ANTHROPIC=claude-sonnet-5-5)
+  coding_models:
+    openai: gpt-6-luna
+    anthropic: claude-haiku-5-5
+  # Modelos "de referencia" (caros) con los que se codificó una submuestra de 20 papers en
+  # test-cost; code_compare.py mide el acuerdo baratos vs referencia (robustness check).
+  coding_reference_models:
+    openai: gpt-6.2-sol
+    anthropic: claude-sonnet-5-5
+  # Precios USD por 1M tokens (input, output) para la estimación de costo en --dry-run.
+  # Fuente: páginas oficiales de precios, consultadas el 21-nov-2026. Verificar.
+  prices:
+    gpt-6-luna: [0.10, 0.50]
+    gpt-6.2-sol: [2.00, 10.00]
+    claude-haiku-5-5: [0.10, 0.50]
+    claude-sonnet-5-5: [2.00, 10.00]
+    grok-4.20-0309-non-reasoning: [1.25, 2.50]   # docs.x.ai, < 200k tokens de prompt
+  max_fulltext_chars: 60000      # ~15k tokens por paper en la codificación
+  # Tope de tokens de salida (incluye "thinking" en modelos con razonamiento adaptativo)
+  max_output_tokens: 1500
+  screening_max_tokens: 2000
+  coding_max_tokens: 8000
+  workers: 6                     # llamadas en paralelo por proveedor
+  # estimación de tokens de salida por llamada (solo para el costo del --dry-run)
+  est_output_tokens: {screening: 400, coding: 2500, tiebreak: 300}
+  prompt_versions:
+    screening: screen_v1
+    coding: code_v1
+
+validation:
+  sample_size: 50
+  seed: 20261126
+  tiebreak_sample_size: 60
+
+bibliometrics:
+  # Vocabulario controlado (se busca en título+abstract, además de las keywords de OpenAlex)
+  vocabulary: ["episodic memory", "semantic memory", "procedural memory", "working memory",
+    "long-term memory", "short-term memory", "memory retrieval", "retrieval-augmented generation",
+    "retrieval-augmented", "vector database", "knowledge graph", "scene graph", "3D scene graph",
+    "semantic map", "spatial memory", "temporal memory", "skill library", "code generation",
+    "reflection", "experience replay", "forgetting", "catastrophic forgetting", "continual learning",
+    "lifelong learning", "personalization", "user preferences", "privacy", "world model",
+    "long-horizon", "task planning", "navigation", "object navigation", "manipulation",
+    "mobile manipulation", "embodied question answering", "household", "Minecraft", "autonomous driving",
+    "human-robot interaction", "human-robot collaboration", "multi-agent", "multi-robot",
+    "vision-language-action", "vision-language model", "large language model", "benchmark",
+    "simulation", "real-world", "industrial", "manufacturing", "assembly", "warehouse", "healthcare"]
+  min_keyword_occurrences: 5
+  max_keyword_nodes: 60
+  max_cocited_nodes: 50
+  min_cocitation: 3
+  louvain_seed: 42
+  topics: 12          # n de tópicos (BERTopic: nr_topics; fallback NMF: n_components)

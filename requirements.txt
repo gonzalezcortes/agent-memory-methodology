@@ -1,0 +1,15 @@
+# Python >= 3.10 (probado en 3.13)
+numpy>=1.24
+requests>=2.31
+pyyaml>=6.0
+python-dotenv>=1.0
+networkx>=3.2
+matplotlib>=3.8
+scikit-learn>=1.4
+pypdf>=4.0
+openai>=1.40
+anthropic>=0.34
+# Opcional (pesado, instala torch): tópicos con BERTopic en vez de NMF
+# bertopic>=0.16
+pandas>=2.0
+scipy>=1.11

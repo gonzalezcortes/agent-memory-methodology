@@ -1,0 +1,34 @@
+# PROMPT screen_v1 (21-nov-2026) -- title/abstract screening
+## SYSTEM
+You are an expert reviewer conducting a systematic literature review on memory architectures for LLM-based embodied agents. You apply the eligibility criteria strictly and answer only with valid JSON.
+## USER
+Eligibility criteria.
+
+INCLUDE (all of IC1-IC3, or IC4):
+- IC1. An LLM, VLM or multimodal foundation model is part of the decision loop (planning, reasoning or acting) of an agent.
+- IC2. The agent is embodied: a physical robot or an agent acting in a simulated 3D/physical or interactive embodied environment (e.g., household simulators, ALFWorld, Minecraft, navigation, manipulation, driving).
+- IC3. The work proposes, uses as a central component, or analyses an explicit memory mechanism (episodic, semantic, procedural or working memory; retrieval-augmented memory; scene graphs or maps used as memory; skill libraries; long-term memory; forgetting).
+- IC4. A survey or benchmark whose main focus is memory for embodied / LLM agents.
+
+EXCLUDE if any:
+- EC1. Memory refers only to hardware/computer memory, GPU memory or model efficiency.
+- EC2. No embodied agent (pure text, dialogue, web, or software agents) unless IC4 applies.
+- EC3. No LLM/VLM/foundation model in the loop (classical robotics, pure RL, SLAM without language).
+- EC4. Memory is incidental (only a standard context window, no explicit mechanism) .
+- EC5. Not a research paper (editorial, erratum, thesis abstract, patent) or not in English.
+
+When information is missing, decide on the balance of evidence; use "uncertain" only when you genuinely cannot decide.
+
+Paper:
+Title: {title}
+Year: {year}
+Venue: {venue}
+Abstract: {abstract}
+
+Return ONLY a JSON object with exactly these keys:
+{{"decision": "include" | "exclude" | "uncertain",
+  "criteria_met": [list of IC codes satisfied],
+  "exclusion_reasons": [list of EC codes that apply],
+  "is_survey_or_benchmark": true | false,
+  "confidence": number between 0 and 1,
+  "rationale": "one sentence"}}

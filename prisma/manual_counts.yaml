@@ -1,0 +1,5 @@
+# Conteos manuales opcionales para el PRISMA (dejar en null para que se calculen solos).
+# Útil si en la lectura de texto completo excluyes papers a mano.
+fulltext_excluded: null          # n excluidos tras leer el texto completo
+fulltext_excluded_reasons: {}    # p.ej. {"no explicit memory": 3, "not embodied": 2}
+included_override: null          # n final de estudios incluidos (si difiere del coding)

@@ -1,0 +1,96 @@
+# PROMPT code_v1 (21-nov-2026) -- full-text coding on the 9-axis taxonomy
+## SYSTEM
+You are an expert reviewer coding papers on memory architectures for LLM-based embodied agents into a fixed codebook. Base every code ONLY on the paper text provided. If the text does not state it, use NR. Answer only with valid JSON.
+## USER
+Codebook (one primary code per axis, chosen from the listed codes; optional secondary codes from the same list):
+- A_content (Cognitive content (CoALA)): What kind of information does the memory primarily store?
+    W: working memory (current context / scratchpad / state of the ongoing episode)
+    E: episodic memory (records of past experiences, trajectories, observations with time)
+    S: semantic memory (facts, object/scene knowledge, maps, user preferences as facts)
+    P: procedural memory (skills, code, policies, reusable plans)
+    H: hybrid (two or more of the above as first-class components)
+    NR: not reported / no explicit memory
+- B_substrate (Storage substrate): In what representation is the memory stored?
+    T: natural-language text / logs
+    V: vector embeddings in a database (RAG store)
+    G: symbolic graph (scene graph, knowledge graph)
+    N: dense neural / visual / implicit 3D field (e.g., feature maps, images)
+    PARAM: model parameters (fine-tuning, weights)
+    CODE: executable code / program library
+    MIX: mixture of several substrates
+    NR: not reported
+- C_grounding (Spatio-temporal grounding): Is the memory anchored to space and/or time?
+    NONE: no spatial or temporal anchoring
+    TIME: timestamps / temporal order only
+    SPACE: metric, topological or visual spatial anchoring
+    ST: both space and time (e.g., pose + timestamp)
+    HIER: hierarchical spatial structure (floor-room-object) with or without time
+    NR: not reported
+- D_retrieval (Retrieval): How is memory content retrieved for decision making?
+    FULL: whole memory placed in context
+    SIM: embedding / similarity search
+    RIR: scoring by recency-importance-relevance or similar weighted scheme
+    GRAPH: graph traversal / graph search
+    TOOL: LLM-invoked tools/queries with filters (time, location, attributes)
+    HIERR: hierarchical / multi-stage retrieval
+    NR: not reported
+- E_update (Writing and updating): How is new content written or existing content updated?
+    APP: append raw experience
+    REFL: reflection / summarization / abstraction by the LLM
+    EVENT: event- or change-triggered update of a structured memory
+    PARAM: consolidation into weights
+    STATIC: built once, not updated during operation
+    NR: not reported
+- F_forgetting (Forgetting and compression): Is there an explicit forgetting, decay or compression mechanism?
+    NONE: no explicit forgetting
+    DECAY: time/usage-based decay
+    CACHE: capacity-based replacement (LRU/LFU-like)
+    TASK: task-driven selection / compression
+    LEARNED: learned or user-driven forgetting
+    CF: only catastrophic forgetting discussed (parametric)
+    NR: not reported
+- G_scope (Scope and ownership): Over what horizon and for whom does the memory persist?
+    EPISODE: within a single episode/task
+    TRIALS: across trials of the same task
+    LIFELONG: lifelong for one agent
+    SHARED: shared across agents/robots
+    USER: per user / personalized
+    NR: not reported
+- H_world_model (Relation to world models): How does memory relate to a model of the world?
+    HIST: memory is interaction history only
+    STATE: memory maintains an explicit estimated world state
+    DYN: memory feeds/learns a dynamics (predictive) world model
+    NONE: no relation
+    NR: not reported
+- I_productive (Productive and organizational impact): Does the paper link memory to productive/organizational outcomes?
+    NONE: only task success / technical metrics
+    TASK: efficiency at task level (time, steps, cost) reported
+    HUMAN: operator / user outcomes (workload, personalization, collaboration)
+    ORG: cell/plant/organization-level outcomes (ramp-up, transfer, reconfiguration, knowledge retention)
+    DISC: discussed qualitatively without measurement
+    NR: not reported
+
+Paper (source: {text_source}):
+Title: {title}
+Year: {year}
+Text:
+"""
+{text}
+"""
+
+Return ONLY a JSON object with exactly these keys:
+{{
+  "system_name": "short name of the proposed system or null",
+  "contribution_type": "system" | "benchmark" | "survey" | "analysis",
+  "A_content": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "B_substrate": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "C_grounding": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "D_retrieval": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "E_update": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "F_forgetting": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "G_scope": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "H_world_model": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "I_productive": {{"primary": "<code>", "secondary": ["<code>", ...], "evidence": "short quote or section"}},
+  "productive_setting": "industrial / domestic / service / healthcare / simulated-generic / other",
+  "notes": "one sentence on anything ambiguous"
+}}

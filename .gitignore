@@ -1,0 +1,42 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Local environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Pipeline outputs if someone runs the code inside a clone
+# (on the author's machine, outputs live in ../results, outside this repo)
+data/
+output/
+**/output/
+**/output_*/
+*_mock/
+*.csv
+!fixtures/**/*.csv
+
+# API caches and logs
+cache/
+fulltext_cache/
+*.jsonl
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local-only paths (not part of this repository)
+extension_pilot/
+make_macros.py
+export_findings.py
+export_sensitivity.py
+export_latex.py
+*.tex

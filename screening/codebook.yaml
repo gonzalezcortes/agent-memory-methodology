@@ -1,0 +1,98 @@
+# Codebook de la taxonomía de 9 ejes (versión v1, 21-nov-2026).
+# Cada eje tiene UN código primario (para kappa) y opcionalmente códigos secundarios.
+# "NR" = not reported / no aplica. Los códigos cortos son los de la Tabla I.
+version: v1
+axes:
+  A_content:
+    name: Cognitive content (CoALA)
+    question: What kind of information does the memory primarily store?
+    codes:
+      W: working memory (current context / scratchpad / state of the ongoing episode)
+      E: episodic memory (records of past experiences, trajectories, observations with time)
+      S: semantic memory (facts, object/scene knowledge, maps, user preferences as facts)
+      P: procedural memory (skills, code, policies, reusable plans)
+      H: hybrid (two or more of the above as first-class components)
+      NR: not reported / no explicit memory
+  B_substrate:
+    name: Storage substrate
+    question: In what representation is the memory stored?
+    codes:
+      T: natural-language text / logs
+      V: vector embeddings in a database (RAG store)
+      G: symbolic graph (scene graph, knowledge graph)
+      N: dense neural / visual / implicit 3D field (e.g., feature maps, images)
+      PARAM: model parameters (fine-tuning, weights)
+      CODE: executable code / program library
+      MIX: mixture of several substrates
+      NR: not reported
+  C_grounding:
+    name: Spatio-temporal grounding
+    question: Is the memory anchored to space and/or time?
+    codes:
+      NONE: no spatial or temporal anchoring
+      TIME: timestamps / temporal order only
+      SPACE: metric, topological or visual spatial anchoring
+      ST: both space and time (e.g., pose + timestamp)
+      HIER: hierarchical spatial structure (floor-room-object) with or without time
+      NR: not reported
+  D_retrieval:
+    name: Retrieval
+    question: How is memory content retrieved for decision making?
+    codes:
+      FULL: whole memory placed in context
+      SIM: embedding / similarity search
+      RIR: scoring by recency-importance-relevance or similar weighted scheme
+      GRAPH: graph traversal / graph search
+      TOOL: LLM-invoked tools/queries with filters (time, location, attributes)
+      HIERR: hierarchical / multi-stage retrieval
+      NR: not reported
+  E_update:
+    name: Writing and updating
+    question: How is new content written or existing content updated?
+    codes:
+      APP: append raw experience
+      REFL: reflection / summarization / abstraction by the LLM
+      EVENT: event- or change-triggered update of a structured memory
+      PARAM: consolidation into weights
+      STATIC: built once, not updated during operation
+      NR: not reported
+  F_forgetting:
+    name: Forgetting and compression
+    question: Is there an explicit forgetting, decay or compression mechanism?
+    codes:
+      NONE: no explicit forgetting
+      DECAY: time/usage-based decay
+      CACHE: capacity-based replacement (LRU/LFU-like)
+      TASK: task-driven selection / compression
+      LEARNED: learned or user-driven forgetting
+      CF: only catastrophic forgetting discussed (parametric)
+      NR: not reported
+  G_scope:
+    name: Scope and ownership
+    question: Over what horizon and for whom does the memory persist?
+    codes:
+      EPISODE: within a single episode/task
+      TRIALS: across trials of the same task
+      LIFELONG: lifelong for one agent
+      SHARED: shared across agents/robots
+      USER: per user / personalized
+      NR: not reported
+  H_world_model:
+    name: Relation to world models
+    question: How does memory relate to a model of the world?
+    codes:
+      HIST: memory is interaction history only
+      STATE: memory maintains an explicit estimated world state
+      DYN: memory feeds/learns a dynamics (predictive) world model
+      NONE: no relation
+      NR: not reported
+  I_productive:
+    name: Productive and organizational impact
+    question: Does the paper link memory to productive/organizational outcomes?
+    codes:
+      NONE: only task success / technical metrics
+      TASK: efficiency at task level (time, steps, cost) reported
+      HUMAN: operator / user outcomes (workload, personalization, collaboration)
+      ORG: cell/plant/organization-level outcomes (ramp-up, transfer, reconfiguration, knowledge retention)
+      DISC: discussed qualitatively without measurement
+      NR: not reported
